@@ -1,4 +1,3 @@
-using Mono.Cecil.Cil;
 using System.Collections;
 using UnityEngine;
 using UnityEngine.AI;
@@ -47,6 +46,11 @@ public class EnemyController : MonoBehaviour
 
     private void Update()
     {
+        Debug.DrawRay(
+    transform.position,
+    (player.position - transform.position).normalized * detectionRange,
+    CanSeePlayer() ? Color.green : Color.red
+);
         var distanceToPlayer = Vector3.Distance(player.position, transform.position);
 
         switch (_state)
@@ -120,6 +124,12 @@ public class EnemyController : MonoBehaviour
         if (direction != Vector3.zero)
         {
             transform.rotation = Quaternion.LookRotation(direction);
+        }
+        PlayerHealth health = player.GetComponent<PlayerHealth>();
+
+        if (health != null)
+        {
+            health.Die();
         }
     }
 
@@ -224,13 +234,35 @@ public class EnemyController : MonoBehaviour
 
     private bool HasClearPathToPlayer()
     {
-        var dirToPlayer = player.position - transform.position;
-        if (Physics.Raycast(transform.position, dirToPlayer.normalized, out RaycastHit hit, dirToPlayer.magnitude))
+        Vector3 direction = player.position - transform.position;
+
+        RaycastHit[] hits = Physics.RaycastAll(
+            transform.position,
+            direction.normalized,
+            direction.magnitude
+        );
+
+        float closestDistance = float.MaxValue;
+        RaycastHit closestHit = default;
+
+        foreach (RaycastHit hit in hits)
         {
-            return hit.transform == player;
+            if (hit.transform == transform ||
+                hit.transform.IsChildOf(transform))
+                continue;
+
+            if (hit.distance < closestDistance)
+            {
+                closestDistance = hit.distance;
+                closestHit = hit;
+            }
         }
 
-        return true;
+        if (closestDistance == float.MaxValue)
+            return false;
+
+        return closestHit.transform == player ||
+               closestHit.transform.IsChildOf(player);
     }
 
 }

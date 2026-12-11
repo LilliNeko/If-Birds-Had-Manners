@@ -27,14 +27,14 @@ public class PlayerInteraction : MonoBehaviour
 
         interactAction.started += OnInteractStarted;
         interactAction.canceled += OnInteractCanceled;
-        throwAction.performed += OnThrow;
+        throwAction.performed += HandleThrow;
     }
 
     private void OnDisable()
     {
         interactAction.started -= OnInteractStarted;
         interactAction.canceled -= OnInteractCanceled;
-        throwAction.performed -= OnThrow;
+        throwAction.performed -= HandleThrow;
     }
 
     private void OnInteractStarted(InputAction.CallbackContext context)
@@ -67,7 +67,7 @@ public class PlayerInteraction : MonoBehaviour
         }
     }
 
-    private void OnThrow(InputAction.CallbackContext context)
+    private void HandleThrow(InputAction.CallbackContext context)
     {
         if (heldObject != null)
         {

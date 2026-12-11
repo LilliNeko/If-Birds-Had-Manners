@@ -105,6 +105,10 @@ namespace StarterAssets
         private CharacterController _controller;
         private StarterAssetsInputs _input;
         private GameObject _mainCamera;
+        
+        [Header("Look Sensitivity")]
+        public float MouseSensitivity = 1.0f;
+        public float ControllerSensitivity = 1.0f;
 
         private const float _threshold = 0.01f;
 
@@ -128,7 +132,7 @@ namespace StarterAssets
             // get a reference to our main camera
             if (_mainCamera == null)
             {
-                _mainCamera = GameObject.FindGameObjectWithTag("MainCamera");
+                _mainCamera = CinemachineCameraTarget.transform.GetChild(0).gameObject;
             }
         }
 
@@ -195,11 +199,17 @@ namespace StarterAssets
             // if there is an input and camera position is not fixed
             if (_input.look.sqrMagnitude >= _threshold && !LockCameraPosition)
             {
-                //Don't multiply mouse input by Time.deltaTime;
-                float deltaTimeMultiplier = _input.lookFromTouch ? Time.deltaTime : 1.0f;
+                //Don't multiply mouse input by Time.deltaTime
+                float sensitivity = IsCurrentDeviceMouse
+                    ? MouseSensitivity
+                    : ControllerSensitivity;
 
-                _cinemachineTargetYaw += _input.look.x * deltaTimeMultiplier;
-                _cinemachineTargetPitch += _input.look.y * deltaTimeMultiplier;
+                float deltaTimeMultiplier = IsCurrentDeviceMouse
+                    ? 1.0f
+                    : Time.deltaTime;
+
+                _cinemachineTargetYaw += _input.look.x * sensitivity * deltaTimeMultiplier;
+                _cinemachineTargetPitch += _input.look.y * sensitivity * deltaTimeMultiplier;
             }
 
             // clamp our rotations so our values are limited 360 degrees
@@ -376,7 +386,7 @@ namespace StarterAssets
                 if (FootstepAudioClips.Length > 0)
                 {
                     var index = Random.Range(0, FootstepAudioClips.Length);
-                    AudioSource.PlayClipAtPoint(FootstepAudioClips[index], transform.TransformPoint(_controller.center), FootstepAudioVolume);
+                    //AudioSource.PlayClipAtPoint(FootstepAudioClips[index], transform.TransformPoint(_controller.center), FootstepAudioVolume);
                 }
             }
         }
@@ -385,7 +395,7 @@ namespace StarterAssets
         {
             if (animationEvent.animatorClipInfo.weight > 0.5f)
             {
-                AudioSource.PlayClipAtPoint(LandingAudioClip, transform.TransformPoint(_controller.center), FootstepAudioVolume);
+                //AudioSource.PlayClipAtPoint(LandingAudioClip, transform.TransformPoint(_controller.center), FootstepAudioVolume);
             }
         }
     }
